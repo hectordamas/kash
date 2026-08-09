@@ -15,7 +15,7 @@
     <meta property="og:title" content="Kash — Tus números, siempre claros.">
     <meta property="og:description"
         content="Kash te ayuda a llevar los movimientos de tu negocio, controlar cuentas por cobrar y pagar y mantener una visión clara de tu balance en USD.">
-    <meta property="og:image" content="{{ asset('logo/logo_white.png') }}">
+    <meta property="og:image" content="{{ asset('logo/logo_black.png') }}">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('logo/favicon.png') }}">
