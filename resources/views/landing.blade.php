@@ -796,17 +796,141 @@
 
         /* Trust Section */
         .trust-section {
-            background: var(--bg-surface);
-            padding: 90px 0;
+            padding: 100px 0;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+            border-bottom: 1px solid var(--border-color);
+            overflow: hidden;
             text-align: center;
+        }
+
+        .trust-card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 960px;
+            margin: 3rem auto 0;
+        }
+
+        .comparison-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 2.25rem;
+            text-align: left;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .comparison-card.old-way {
+            border-color: rgba(244, 63, 94, 0.25);
+            background: linear-gradient(180deg, rgba(244, 63, 94, 0.04) 0%, var(--bg-surface) 100%);
+        }
+
+        .comparison-card.kash-way {
+            border-color: rgba(139, 92, 246, 0.35);
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, var(--bg-surface) 100%);
+            box-shadow: 0 20px 40px -15px rgba(139, 92, 246, 0.15);
+        }
+
+        .comparison-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .comparison-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
             border-bottom: 1px solid var(--border-color);
         }
 
-        /* Final CTA */
+        .comparison-badge {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .comparison-badge.bad {
+            background: var(--expense-bg);
+            color: var(--expense-red);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .comparison-badge.good {
+            background: var(--purple-light);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+        }
+
+        .comparison-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .comparison-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .comparison-item strong {
+            color: var(--text-primary);
+        }
+
+        .comparison-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        /* Final CTA (Minimalist Stripe/Vercel style) */
         .final-cta-section {
-            padding: 140px 0;
-            text-align: center;
+            padding: 130px 0;
             position: relative;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.16) 0%, transparent 65%);
+        }
+
+        .cta-content-wrapper {
+            max-width: 780px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-title {
+            font-size: clamp(2.6rem, 5.5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.25rem;
+        }
+
+        .cta-description {
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            margin: 0 auto 2.5rem;
+            max-width: 620px;
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
         }
 
         /* Footer */
@@ -967,6 +1091,7 @@
             .currency-examples-grid,
             .receivables-grid,
             .features-grid,
+            .trust-card-grid,
             .footer-grid {
                 grid-template-columns: 1fr;
                 gap: 1.25rem;
@@ -1654,42 +1779,115 @@
             </div>
         </section>
 
-        <!-- SECCIÓN 9 — MENSAJE DE CONFIANZA -->
+        <!-- SECCIÓN 9 — MENSAJE DE CONFIANZA Y COMPARATIVA -->
         <section class="trust-section">
-            <div class="container" style="max-width: 800px;">
-                <h2
-                    style="font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 900; margin-bottom: 1.15rem; letter-spacing: -0.03em;">
-                    <span class="gradient-text-white">Menos hojas de cálculo. </span>
-                    <span class="gradient-text-purple">Más claridad.</span>
-                </h2>
-                <p style="font-size: 1.15rem; color: var(--text-secondary); max-width: 660px; margin: 0 auto;">
-                    Kash está diseñado para negocios que quieren llevar sus números al día sin enfrentarse a un sistema
-                    financiero complicado.
-                </p>
+            <div class="container">
+                <div class="section-header">
+                    <div class="hero-badge" style="margin-bottom: 1.25rem;">
+                        <span class="pulse-dot"></span>
+                        <span>Claridad Financiera Sin Esfuerzo</span>
+                    </div>
+
+                    <h2 class="section-title">
+                        <span class="gradient-text-white">Menos hojas de cálculo. </span>
+                        <span class="gradient-text-purple">Más claridad.</span>
+                    </h2>
+                    <p class="section-desc">
+                        Kash está diseñado para negocios que quieren llevar sus números al día sin enfrentarse a un sistema financiero complicado.
+                    </p>
+                </div>
+
+                <div class="trust-card-grid">
+                    <!-- Tarjeta El método tradicional -->
+                    <div class="comparison-card old-way">
+                        <div class="comparison-header">
+                            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-primary);">El método tradicional</h3>
+                            <span class="comparison-badge bad">Descontrol</span>
+                        </div>
+                        <ul class="comparison-list">
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: var(--expense-red);">✕</span>
+                                <span><strong>Hojas de cálculo interminables</strong> propensas a errores de fórmula o pérdida de datos.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: var(--expense-red);">✕</span>
+                                <span><strong>Dificultad con multimoneda:</strong> Enredos constantes convirtiendo bolívares a dólares.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: var(--expense-red);">✕</span>
+                                <span><strong>Cuentas por cobrar olvidadas:</strong> Dinero pendiente en notas sueltas o chats de WhatsApp.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: var(--expense-red);">✕</span>
+                                <span><strong>Pérdida de tiempo:</strong> Transcribir recibos y comprobantes dato por dato manualmente.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tarjeta La experiencia Kash -->
+                    <div class="comparison-card kash-way">
+                        <div class="comparison-header">
+                            <h3 style="font-size: 1.2rem; font-weight: 800; color: #c084fc;">La experiencia Kash</h3>
+                            <span class="comparison-badge good">Claridad total</span>
+                        </div>
+                        <ul class="comparison-list">
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: #c084fc;">✓</span>
+                                <span><strong>Dashboard centralizado:</strong> Conoce tu balance exacto en USD y VES en tiempo real.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: #c084fc;">✓</span>
+                                <span><strong>Tasa de cambio histórica:</strong> Conserva automáticamente la tasa exacta de cada registro.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: #c084fc;">✓</span>
+                                <span><strong>Control de CxC y CxP:</strong> Sabes exactamente quién te debe y a quién debes pagar.</span>
+                            </li>
+                            <li class="comparison-item">
+                                <span class="comparison-icon" style="color: #c084fc;">✓</span>
+                                <span><strong>Inteligencia Artificial:</strong> Sube una foto o PDF de tu comprobante y Kash extrae los datos.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- CTA FINAL -->
+        <!-- CTA FINAL (Estilo Minimalista Stripe / Vercel) -->
         <section class="final-cta-section" id="pricing">
-            <div class="container" style="max-width: 720px;">
-                <h2
-                    style="font-size: clamp(2.4rem, 4.5vw, 3.25rem); font-weight: 900; margin-bottom: 1.15rem; letter-spacing: -0.03em;">
-                    Empieza a tener tus números claros.
-                </h2>
-                <p style="font-size: 1.15rem; color: var(--text-secondary); margin-bottom: 2.25rem;">
-                    Registra tus movimientos, controla tus cuentas y deja que Kash te ayude con tus comprobantes.
-                </p>
-                @auth
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary"
-                        style="padding: 1rem 2.6rem; font-size: 1.1rem;">
-                        Ir al Dashboard →
-                    </a>
-                @else
-                    <a href="{{ route('register') }}" class="btn btn-primary"
-                        style="padding: 1rem 2.6rem; font-size: 1.1rem;">
-                        Empezar gratis
-                    </a>
-                @endauth
+            <div class="container">
+                <div class="cta-content-wrapper">
+                    <h2 class="cta-title">
+                        <span class="gradient-text-white">Empieza a tener tus </span>
+                        <span class="gradient-text-purple">números claros.</span>
+                    </h2>
+
+                    <p class="cta-description">
+                        Lleva los movimientos de tu negocio, controla tus cuentas pendientes y mantén tu balance en USD sin complicaciones.
+                    </p>
+
+                    <div class="cta-buttons">
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="btn btn-primary"
+                                style="padding: 1rem 2.6rem; font-size: 1.05rem;">
+                                Ir al Dashboard →
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}" class="btn btn-primary"
+                                style="padding: 1rem 2.6rem; font-size: 1.05rem;">
+                                Empezar gratis ahora →
+                            </a>
+                            <a href="{{ route('login') }}" class="btn btn-ghost"
+                                style="padding: 1rem 2rem; font-size: 1.05rem;">
+                                Iniciar sesión
+                            </a>
+                        @endauth
+                    </div>
+
+                    <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+                        Sin tarjeta de crédito · Registro en menos de 1 minuto
+                    </div>
+                </div>
             </div>
         </section>
     </main>
