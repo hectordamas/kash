@@ -175,6 +175,65 @@
             gap: 1rem;
         }
 
+        /* Mobile Hamburger & Drawer */
+        .mobile-menu-toggle {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.45rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .mobile-menu-toggle:hover,
+        .mobile-menu-toggle:focus {
+            background-color: var(--bg-surface-hover);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .mobile-menu-drawer {
+            display: none;
+            position: absolute;
+            top: 76px;
+            left: 0;
+            right: 0;
+            background: rgba(7, 7, 9, 0.96);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 1.5rem 2rem;
+            flex-direction: column;
+            gap: 1.25rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.85);
+            z-index: 99;
+        }
+
+        .mobile-menu-drawer.active {
+            display: flex;
+        }
+
+        .mobile-nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .mobile-nav-link {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: block;
+            transition: color 0.2s ease;
+        }
+
+        .mobile-nav-link:hover {
+            color: #c084fc;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -820,8 +879,23 @@
         }
 
         @media (max-width: 768px) {
+            .desktop-nav,
+            .desktop-actions {
+                display: none !important;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
             .site-header {
                 height: 64px;
+            }
+
+            .mobile-menu-drawer {
+                top: 64px;
             }
 
             .brand-logo-img {
@@ -976,7 +1050,7 @@
                 <img src="{{ asset('logo/logo_white.png') }}" alt="Kash" class="brand-logo-img">
             </a>
 
-            <nav>
+            <nav class="desktop-nav">
                 <ul class="nav-links">
                     <li><a href="#features" class="nav-link">Características</a></li>
                     <li><a href="#how-it-works" class="nav-link">Cómo funciona</a></li>
@@ -984,12 +1058,42 @@
                 </ul>
             </nav>
 
-            <div class="nav-actions">
+            <div class="nav-actions desktop-actions">
                 @auth
                     <a href="{{ route('dashboard') }}" class="btn btn-primary">Ir al Dashboard →</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-ghost">Iniciar sesión</a>
                     <a href="{{ route('register') }}" class="btn btn-primary">Empezar gratis</a>
+                @endauth
+            </div>
+
+            <!-- Mobile Hamburger Button -->
+            <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Abrir menú">
+                <svg id="hamburgerIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+                <svg id="closeIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Drawer -->
+        <div class="mobile-menu-drawer" id="mobileMenuDrawer">
+            <ul class="mobile-nav-links">
+                <li><a href="#features" class="mobile-nav-link" onclick="toggleMobileMenu()">Características</a></li>
+                <li><a href="#how-it-works" class="mobile-nav-link" onclick="toggleMobileMenu()">Cómo funciona</a></li>
+                <li><a href="#pricing" class="mobile-nav-link" onclick="toggleMobileMenu()">Precios</a></li>
+            </ul>
+            <div class="mobile-nav-actions" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="btn btn-primary" style="width: 100%;">Ir al Dashboard →</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-secondary" style="width: 100%;">Iniciar sesión</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary" style="width: 100%;">Empezar gratis</a>
                 @endauth
             </div>
         </div>
@@ -1641,6 +1745,16 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             btn.classList.add('active');
+        }
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobileMenuDrawer');
+            const hamburgerIcon = document.getElementById('hamburgerIcon');
+            const closeIcon = document.getElementById('closeIcon');
+
+            const isActive = drawer.classList.toggle('active');
+            hamburgerIcon.style.display = isActive ? 'none' : 'block';
+            closeIcon.style.display = isActive ? 'block' : 'none';
         }
     </script>
 </body>
