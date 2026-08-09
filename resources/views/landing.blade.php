@@ -66,8 +66,18 @@
             padding: 0;
         }
 
-        html {
+        html,
+        body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden !important;
+            position: relative;
             scroll-behavior: smooth;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
         }
 
         body {
@@ -810,34 +820,148 @@
         }
 
         @media (max-width: 768px) {
+            .site-header {
+                height: 64px;
+            }
+
+            .brand-logo-img {
+                height: 32px;
+            }
+
             .nav-links {
                 display: none;
             }
 
+            .hero-section {
+                padding-top: 110px;
+                padding-bottom: 50px;
+            }
+
+            .hero-badge {
+                font-size: 0.75rem;
+                padding: 0.35rem 0.8rem;
+                white-space: normal;
+                text-align: center;
+                max-width: 100%;
+            }
+
+            .hero-title {
+                font-size: 2.1rem;
+                line-height: 1.15;
+                margin-bottom: 1rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                margin-bottom: 1.75rem;
+            }
+
+            .hero-mockup-wrapper {
+                padding: 1rem;
+                border-radius: var(--radius-lg);
+                max-width: 100%;
+                overflow: hidden;
+                box-sizing: border-box;
+            }
+
+            .mockup-balance-amount {
+                font-size: 1.8rem;
+            }
+
+            .mockup-stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .ai-flow-container {
+                flex-direction: column;
+                gap: 0.5rem;
+                width: 100%;
+            }
+
+            .flow-step {
+                width: 100%;
+                min-width: unset;
+                box-sizing: border-box;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
             .register-ways-grid,
             .currency-examples-grid,
-            .receivables-grid {
+            .receivables-grid,
+            .features-grid,
+            .footer-grid {
                 grid-template-columns: 1fr;
+                gap: 1.25rem;
             }
 
             .checklist-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
             }
 
             .hero-cta-group {
                 flex-direction: column;
+                width: 100%;
             }
 
             .btn {
                 width: 100%;
+                box-sizing: border-box;
+            }
+
+            .tabs-nav {
+                justify-content: flex-start;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 0.75rem;
+                -webkit-overflow-scrolling: touch;
+                width: 100%;
+            }
+
+            .tab-btn {
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+
+            .tab-content {
+                padding: 1.25rem;
+                box-sizing: border-box;
+                width: 100%;
+                overflow: hidden;
+            }
+
+            .trust-section {
+                padding: 80px 0;
+            }
+
+            .final-cta-section {
+                padding: 80px 0;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .checklist-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .mockup-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
             }
         }
     </style>
