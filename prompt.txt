@@ -1,0 +1,2354 @@
+PROMPT 1
+
+# PROMPT DEFINITIVO — MVP DE GESTIÓN FINANCIERA CON IA
+
+Quiero construir un MVP de una aplicación web de gestión financiera básica.
+
+**IMPORTANTE: NO quiero construir un ERP completo en esta primera versión.**
+
+El objetivo es crear una aplicación sencilla, moderna y muy bien diseñada que permita registrar y controlar:
+
+* Movimientos financieros
+* Ingresos
+* Gastos
+* Cuentas por cobrar (CxC)
+* Cuentas por pagar (CxP)
+* Comprobantes de pago
+* Análisis de comprobantes mediante IA
+* Detección de posibles movimientos duplicados
+
+La aplicación debe permitir que los movimientos sean creados **de dos formas**:
+
+1. Manualmente por el usuario.
+2. A partir de un comprobante analizado por IA.
+
+La IA debe funcionar como **asistente para crear un preliminar**, pero nunca debe registrar automáticamente un movimiento definitivo sin la confirmación del usuario.
+
+---
+
+# 1. STACK OBLIGATORIO
+
+Utilizar exclusivamente:
+
+* Laravel
+* PHP
+* MySQL
+* Blade
+* HTML
+* CSS
+* JavaScript vanilla
+
+No utilizar:
+
+* React
+* Vue
+* Angular
+* Inertia.js
+* Livewire
+* Next.js
+* Nuxt
+* Node.js como runtime de frontend
+* SPA frameworks
+* Microservicios
+
+Se pueden utilizar pequeñas librerías JavaScript mediante CDN cuando aporten un valor claro, por ejemplo para gráficos, iconos o alguna interacción específica, pero evitar frameworks completos.
+
+La aplicación debe ser una aplicación Laravel tradicional/server-rendered.
+
+---
+
+# 2. OBJETIVO DEL PRODUCTO
+
+El concepto del producto es:
+
+> "Subo un comprobante y el sistema me ayuda a convertirlo en un movimiento financiero, pero también puedo registrar mis movimientos manualmente."
+
+El flujo con IA será:
+
+```text
+Comprobante
+      ↓
+Análisis IA
+      ↓
+Preliminar
+      ↓
+Detección de posibles duplicados
+      ↓
+Revisión del usuario
+      ↓
+Confirmación
+      ↓
+Movimiento
+```
+
+Pero también debe existir:
+
+```text
+Usuario
+   ↓
+Nuevo movimiento
+   ↓
+Formulario manual
+   ↓
+Guardar
+   ↓
+Movimiento
+```
+
+Ambos caminos deben terminar utilizando el mismo modelo de `Movement`.
+
+---
+
+# 3. DISEÑO Y EXPERIENCIA DE USUARIO
+
+Aunque el proyecto sea técnicamente sencillo, quiero que visualmente se sienta como un **SaaS financiero moderno y profesional**.
+
+La estética es una parte fundamental del MVP.
+
+Inspiración conceptual:
+
+* Linear
+* Stripe
+* Vercel
+* Ramp
+* Brex
+
+No copiar estos productos. Utilizar únicamente principios similares de diseño.
+
+La interfaz debe ser:
+
+* Moderna
+* Minimalista
+* Elegante
+* Profesional
+* Limpia
+* Intuitiva
+* Rápida
+* Con excelente jerarquía visual
+* Con buen uso del espacio
+* Responsive
+
+Evitar completamente la apariencia de un sistema contable antiguo.
+
+Evitar:
+
+* Interfaces recargadas
+* Exceso de colores
+* Gradientes exagerados
+* Sombras fuertes
+* Demasiadas cards
+* Bordes innecesarios
+* Botones gigantes
+* Tablas visualmente pesadas
+
+Utilizar:
+
+* Tipografía moderna
+* Espaciado consistente
+* Bordes suaves
+* Sombras sutiles
+* Estados visuales claros
+* Microinteracciones discretas
+* Animaciones rápidas y elegantes
+
+---
+
+# 4. ESTRUCTURA PRINCIPAL
+
+La aplicación debe tener un layout tipo SaaS.
+
+Sidebar:
+
+```text
+Dashboard
+
+Movimientos
+
+Cuentas por cobrar
+
+Cuentas por pagar
+
+Clientes
+
+Proveedores
+
+Categorías
+
+Configuración
+```
+
+En la parte superior:
+
+* Nombre/logo de la aplicación
+* Notificaciones
+* Usuario
+* Menú de usuario
+
+En mobile, el sidebar debe convertirse en una navegación adecuada para pantallas pequeñas.
+
+---
+
+# 5. AUTENTICACIÓN
+
+Implementar:
+
+* Login
+* Logout
+* Recuperación de contraseña si resulta sencillo
+* Usuario autenticado
+* Protección de rutas
+
+No implementar todavía:
+
+* Roles complejos
+* Multiempresa avanzada
+* SSO
+* Permisos empresariales complejos
+
+La arquitectura debe permitir agregarlos posteriormente.
+
+---
+
+# 6. DASHBOARD
+
+Crear un dashboard sencillo y visualmente atractivo.
+
+Mostrar:
+
+### Resumen financiero
+
+* Total de ingresos
+* Total de gastos
+* Balance
+* CxC pendiente
+* CxP pendiente
+
+Ejemplo:
+
+```text
+Ingresos
+$24,850
+
+Gastos
+$8,420
+
+Balance
+$16,430
+
+Por cobrar
+$12,500
+
+Por pagar
+$4,320
+```
+
+### Actividad reciente
+
+Mostrar los últimos movimientos.
+
+Ejemplo:
+
+```text
+Office Depot
+Gasto · $125.50
+Hoy
+
+ACME Corp.
+Ingreso · $2,500
+Ayer
+```
+
+### Gráfico
+
+Agregar únicamente un gráfico sencillo de:
+
+**Ingresos vs gastos**
+
+por período.
+
+No sobrecargar el dashboard con gráficos.
+
+Filtros:
+
+* Hoy
+* Esta semana
+* Este mes
+* Personalizado
+
+---
+
+# 7. MÓDULO DE MOVIMIENTOS
+
+Este es uno de los módulos principales.
+
+El usuario debe poder:
+
+* Ver movimientos
+* Crear movimientos manualmente
+* Crear movimientos desde comprobantes
+* Editar movimientos
+* Cancelar movimientos
+* Ver detalle
+* Filtrar
+* Buscar
+
+---
+
+# 8. CREACIÓN MANUAL DE MOVIMIENTOS
+
+Debe existir claramente un botón:
+
+**+ Nuevo movimiento**
+
+El usuario debe poder introducir manualmente:
+
+* Tipo: ingreso / gasto
+* Fecha
+* Monto
+* Moneda
+* Descripción
+* Cliente/proveedor
+* Categoría
+* Cuenta
+* Número de referencia
+* Comprobante opcional
+
+El comprobante debe ser opcional en los movimientos creados manualmente.
+
+El usuario debe poder guardar el movimiento directamente sin pasar por IA.
+
+Ejemplo:
+
+```text
+Nuevo movimiento
+
+Tipo
+[ Ingreso ▼ ]
+
+Monto
+$ 2,500.00
+
+Moneda
+USD
+
+Fecha
+07/08/2026
+
+Cliente
+ACME Corp.
+
+Categoría
+Venta
+
+Descripción
+Pago factura FAC-00231
+
+Referencia
+FAC-00231
+
+Comprobante
+[ Opcional ]
+
+[Cancelar] [Guardar movimiento]
+```
+
+La creación manual debe ser rápida y sencilla.
+
+---
+
+# 9. MODELO DE MOVIMIENTO
+
+Cada movimiento debe contener como mínimo:
+
+* ID
+* User ID
+* Tipo
+* Fecha
+* Monto
+* Moneda
+* Descripción
+* Cliente
+* Proveedor
+* Categoría
+* Cuenta
+* Número de referencia
+* Documento/comprobante
+* Estado
+* CxC relacionada, si aplica
+* CxP relacionada, si aplica
+* Created at
+* Updated at
+
+Tipos:
+
+```text
+income
+expense
+```
+
+Estados:
+
+```text
+draft
+confirmed
+cancelled
+```
+
+---
+
+# 10. LISTADO DE MOVIMIENTOS
+
+Crear una interfaz limpia.
+
+Ejemplo:
+
+```text
+Movimientos
+
+[ Buscar... ]
+
+[Todos ▼] [Ingresos ▼] [Gastos ▼] [Este mes ▼]
+
+                         [+ Nuevo movimiento]
+                         [📎 Analizar comprobante]
+
+
+Fecha       Descripción       Tipo       Monto       Estado
+
+07 Ago      Office Depot      Gasto      -$125.50    Confirmado
+06 Ago      ACME Corp.        Ingreso    +$2,500     Confirmado
+05 Ago      AWS               Gasto      -$48.00     Confirmado
+```
+
+Agregar paginación.
+
+---
+
+# 11. COMPROBANTES
+
+El usuario debe poder cargar:
+
+* PDF
+* JPG
+* PNG
+
+El comprobante puede:
+
+* Crear un movimiento nuevo mediante IA.
+* Asociarse a un movimiento existente.
+
+Crear un módulo de documentos/comprobantes.
+
+El documento debe tener:
+
+* Nombre
+* Ruta
+* Tipo MIME
+* Tamaño
+* Estado de análisis
+* Resultado de IA
+* Movimiento asociado
+* Fecha
+
+El storage debe utilizar Laravel Storage.
+
+Debe ser fácil posteriormente migrar el almacenamiento a:
+
+* Amazon S3
+* Cloudflare R2
+* Otro storage compatible
+
+No hacer público el archivo directamente.
+
+---
+
+# 12. ANÁLISIS DE COMPROBANTES MEDIANTE IA
+
+No ejecutar IA localmente.
+
+La IA debe consumirse mediante una API externa.
+
+Preferencia:
+
+* Modelo pequeño
+* Preferiblemente chino
+* Qwen u otra alternativa similar
+* Free tier o costo extremadamente bajo
+* Capacidad de analizar imágenes/documentos si es posible
+* Buena extracción estructurada
+
+La integración debe estar desacoplada.
+
+Crear un servicio similar a:
+
+```text
+AiDocumentAnalyzer
+```
+
+y un provider independiente.
+
+Ejemplo conceptual:
+
+```text
+AiDocumentAnalyzer
+        ↓
+AiProviderInterface
+        ↓
+QwenProvider
+```
+
+De esta forma posteriormente se puede cambiar de proveedor sin modificar el resto de la aplicación.
+
+Variables:
+
+```env
+AI_PROVIDER=
+AI_API_KEY=
+AI_MODEL=
+```
+
+Nunca colocar API keys directamente en el código.
+
+---
+
+# 13. INFORMACIÓN A EXTRAER
+
+La IA debe intentar extraer:
+
+```json
+{
+    "type": "income|expense|unknown",
+    "amount": 0,
+    "currency": "USD",
+    "date": "YYYY-MM-DD",
+    "party": "string",
+    "reference": "string",
+    "description": "string",
+    "category": "string",
+    "confidence": 0
+}
+```
+
+Los campos desconocidos pueden ser `null`.
+
+La IA debe devolver JSON estructurado.
+
+No confiar directamente en el resultado de la IA.
+
+Laravel debe validar y normalizar toda la respuesta antes de utilizarla.
+
+---
+
+# 14. IA COMO ASISTENTE
+
+La IA **NO debe tomar decisiones definitivas**.
+
+Debe generar un preliminar.
+
+Ejemplo:
+
+```text
+✨ Movimiento detectado
+
+Tipo
+Gasto
+
+Monto
+$125.50 USD
+
+Fecha
+07/08/2026
+
+Proveedor
+Office Depot
+
+Referencia
+INV-12345
+
+Categoría
+Materiales
+
+Confianza
+94%
+
+[Editar información]
+[Confirmar movimiento]
+```
+
+Si la IA no puede determinar correctamente el tipo:
+
+```text
+La IA no pudo determinar si este movimiento es un ingreso o un gasto.
+
+¿Qué deseas registrar?
+
+[Ingreso] [Gasto]
+```
+
+El usuario siempre debe poder editar cualquier campo.
+
+---
+
+# 15. DETECCIÓN DE DUPLICADOS
+
+Antes de confirmar un movimiento generado mediante IA, Laravel debe verificar si ya existe un movimiento similar.
+
+La detección debe hacerse principalmente mediante reglas determinísticas.
+
+Comparar:
+
+* Número de referencia
+* Monto
+* Fecha
+* Cliente/proveedor
+* Comprobante
+
+Ejemplo:
+
+```text
+⚠ Posible movimiento duplicado
+
+Encontramos un movimiento similar:
+
+Office Depot
+$125.50
+07/08/2026
+INV-12345
+
+[Cancelar]
+[Registrar igualmente]
+```
+
+También se puede considerar una coincidencia probable cuando:
+
+* Mismo proveedor
+* Mismo monto
+* Fecha cercana
+
+La IA no debe ser necesaria para detectar duplicados simples.
+
+---
+
+# 16. CUENTAS POR COBRAR — CxC
+
+Crear un módulo básico de cuentas por cobrar.
+
+Una CxC debe tener:
+
+* Cliente
+* Número de factura/documento
+* Fecha
+* Fecha de vencimiento
+* Monto total
+* Monto pagado
+* Saldo
+* Estado
+
+Estados:
+
+```text
+pending
+partial
+paid
+overdue
+```
+
+Ejemplo:
+
+```text
+ACME Corp.
+
+Factura       Total       Pagado       Saldo       Estado
+FAC-00231     $2,500      $1,000       $1,500      Parcial
+```
+
+Cuando se registra un ingreso asociado a una CxC:
+
+```text
+CxC
+$1,500 pendiente
+
+        ↓
+
+Ingreso
+$1,500
+
+        ↓
+
+Saldo
+$0
+
+        ↓
+
+CxC → Pagada
+```
+
+---
+
+# 17. CUENTAS POR PAGAR — CxP
+
+Crear un módulo equivalente.
+
+Una CxP debe tener:
+
+* Proveedor
+* Número de factura/documento
+* Fecha
+* Fecha de vencimiento
+* Monto total
+* Monto pagado
+* Saldo
+* Estado
+
+Estados:
+
+```text
+pending
+partial
+paid
+overdue
+```
+
+Cuando se registra un gasto/pago asociado a una CxP, actualizar automáticamente el saldo.
+
+---
+
+# 18. CLIENTES
+
+Crear un módulo sencillo.
+
+Campos:
+
+* Nombre
+* Identificación
+* Email
+* Teléfono
+* Dirección
+* Estado
+
+No crear CRM.
+
+---
+
+# 19. PROVEEDORES
+
+Crear un módulo sencillo.
+
+Campos:
+
+* Nombre
+* Identificación
+* Email
+* Teléfono
+* Dirección
+* Estado
+
+No crear funcionalidades avanzadas de proveedores.
+
+---
+
+# 20. CATEGORÍAS
+
+Crear categorías separadas para ingresos y gastos.
+
+Ejemplos:
+
+Ingresos:
+
+* Venta
+* Servicio
+* Otros ingresos
+
+Gastos:
+
+* Materiales
+* Servicios
+* Nómina
+* Transporte
+* Software
+* Impuestos
+* Otros gastos
+
+El usuario debe poder:
+
+* Crear
+* Editar
+* Desactivar
+
+La IA puede sugerir una categoría, pero el usuario siempre puede modificarla.
+
+---
+
+# 21. CUENTAS
+
+Crear un concepto sencillo de cuentas financieras.
+
+Ejemplos:
+
+* Banco
+* Caja
+* Tarjeta
+
+Campos mínimos:
+
+* Nombre
+* Tipo
+* Moneda
+* Saldo inicial
+* Estado
+
+Los movimientos pueden asociarse a una cuenta.
+
+El sistema debe calcular el saldo a partir de los movimientos.
+
+No implementar conciliación bancaria en el MVP.
+
+---
+
+# 22. RELACIÓN ENTRE MOVIMIENTOS Y CxC/CxP
+
+La arquitectura debe permitir que un movimiento pueda estar relacionado con:
+
+* Una CxC
+* Una CxP
+
+Ejemplo:
+
+```text
+Ingreso
+    ↓
+CxC #123
+    ↓
+Reduce saldo pendiente
+```
+
+o:
+
+```text
+Gasto
+    ↓
+CxP #456
+    ↓
+Reduce saldo pendiente
+```
+
+Evitar duplicar información innecesariamente.
+
+---
+
+# 23. DISEÑO DE LA PANTALLA DE UPLOAD
+
+Debe ser una experiencia importante de la aplicación.
+
+Ejemplo:
+
+```text
+┌───────────────────────────────────────────┐
+│                                           │
+│                 📄                        │
+│                                           │
+│      Arrastra tu comprobante aquí         │
+│                                           │
+│       o [Seleccionar archivo]             │
+│                                           │
+│          PDF, JPG o PNG                   │
+│                                           │
+└───────────────────────────────────────────┘
+```
+
+Después:
+
+```text
+Analizando comprobante...
+
+████████████████░░░░ 80%
+
+Extrayendo información...
+```
+
+Utilizar estados de loading elegantes.
+
+---
+
+# 24. RESULTADO DE IA
+
+La revisión debe sentirse como un asistente.
+
+Mostrar:
+
+```text
+✨ Movimiento detectado
+
+Gasto
+
+$125.50 USD
+
+Office Depot
+07 Ago 2026
+
+Invoice #12345
+
+Categoría
+Materiales
+
+Confianza
+94%
+
+✓ No encontramos movimientos duplicados
+
+[Editar información]
+[Confirmar movimiento]
+```
+
+Si existe un duplicado, mostrarlo antes de permitir la confirmación.
+
+---
+
+# 25. JAVASCRIPT
+
+Utilizar JavaScript vanilla para:
+
+* Drag & drop
+* Upload
+* Preview de archivos
+* Estados de loading
+* Modales
+* Toast notifications
+* Filtros dinámicos
+* Confirmaciones
+* Polling del análisis de IA si es asíncrono
+* Interacciones del dashboard
+* Gráficos
+
+No convertir la aplicación en una SPA.
+
+Priorizar:
+
+```text
+Laravel
+↓
+Blade
+↓
+JavaScript
+```
+
+---
+
+# 26. BLADE COMPONENTS
+
+Utilizar componentes Blade reutilizables.
+
+Por ejemplo:
+
+```text
+resources/views/components/
+
+button.blade.php
+input.blade.php
+select.blade.php
+modal.blade.php
+badge.blade.php
+card.blade.php
+table.blade.php
+alert.blade.php
+toast.blade.php
+empty-state.blade.php
+```
+
+Mantener layouts consistentes.
+
+Evitar repetir HTML.
+
+---
+
+# 27. RESPONSIVE DESIGN
+
+Debe funcionar perfectamente en:
+
+* Desktop
+* Laptop
+* Tablet
+* Mobile
+
+En mobile:
+
+* Sidebar → navegación móvil
+* Tablas → cards/listas cuando sea necesario
+* Formularios → una columna
+* Upload → optimizado para teléfono
+* Botones importantes → accesibles
+
+No tratar mobile simplemente como una versión reducida de desktop.
+
+---
+
+# 28. ANIMACIONES
+
+Utilizar microinteracciones:
+
+* Hover
+* Focus
+* Loading
+* Toasts
+* Transiciones
+* Skeleton loading
+* Feedback de acciones
+
+Deben ser:
+
+* Rápidas
+* Elegantes
+* Discretas
+
+No utilizar animaciones excesivas.
+
+---
+
+# 29. SEGURIDAD
+
+Implementar:
+
+* Autenticación
+* Protección de rutas
+* Validación de formularios
+* Validación de archivos
+* Restricción de MIME types
+* Límite de tamaño de archivos
+* Protección de API keys
+* Validación de respuestas de IA
+* Autorización para acceder a documentos
+* Protección de archivos privados
+
+Nunca confiar directamente en información proveniente de la IA.
+
+---
+
+# 30. ARQUITECTURA
+
+Mantener una arquitectura sencilla pero organizada.
+
+Separar:
+
+```text
+Controllers
+Models
+Services
+Jobs
+AI Services
+Requests
+Policies
+Blade Components
+```
+
+No introducir patrones arquitectónicos innecesarios.
+
+No utilizar microservicios.
+
+No utilizar Kubernetes.
+
+No utilizar infraestructura DevOps compleja.
+
+Si se utiliza una cola para analizar documentos, utilizar inicialmente la opción más sencilla que proporcione Laravel.
+
+---
+
+# 31. BASE DE DATOS
+
+Crear migraciones correctamente relacionadas.
+
+Como mínimo deberían existir entidades equivalentes a:
+
+```text
+users
+
+customers
+suppliers
+
+categories
+accounts
+
+movements
+documents
+
+receivables
+receivable_payments
+
+payables
+payable_payments
+```
+
+Utilizar:
+
+* Foreign keys
+* Índices
+* Timestamps
+* Soft deletes cuando tengan sentido
+* ENUM o equivalentes apropiados para estados/tipos
+
+Evitar crear tablas innecesarias.
+
+---
+
+# 32. PRINCIPIO IMPORTANTE SOBRE DATOS FINANCIEROS
+
+Laravel debe ser responsable de:
+
+* Cálculos
+* Saldos
+* Totales
+* Estados
+* Duplicados
+* Relaciones
+* Reglas de negocio
+
+La IA solamente debe ayudar con:
+
+* Interpretación de comprobantes
+* Extracción de información
+* Sugerencias
+
+La IA nunca debe ser la fuente de verdad financiera.
+
+---
+
+# 33. LO QUE NO DEBE INCLUIR EL MVP
+
+No implementar todavía:
+
+* Inventario
+* Nómina
+* Recursos humanos
+* Facturación electrónica
+* Contabilidad de partida doble
+* Impuestos avanzados
+* Conciliación bancaria
+* Integraciones bancarias
+* CRM
+* Sistema completo de compras
+* Sistema completo de ventas
+* Multiempresa avanzada
+* Multi-moneda avanzada
+* Reportes contables complejos
+* Automatizaciones complejas
+* Microservicios
+* Kubernetes
+* Redis si no es estrictamente necesario
+* Arquitectura excesivamente compleja
+
+---
+
+# 34. PRIORIDAD DE DESARROLLO
+
+Construir en este orden:
+
+### FASE 1 — Base
+
+* Laravel
+* MySQL
+* Autenticación
+* Layout
+* Sistema visual
+* Dashboard básico
+
+### FASE 2 — Datos maestros
+
+* Clientes
+* Proveedores
+* Categorías
+* Cuentas
+
+### FASE 3 — Movimientos
+
+* CRUD
+* Creación manual
+* Edición
+* Cancelación
+* Filtros
+* Búsqueda
+* Paginación
+
+### FASE 4 — Comprobantes
+
+* Upload
+* Storage
+* Preview
+* Asociación con movimientos
+
+### FASE 5 — IA
+
+* Integración con API externa
+* Análisis
+* Extracción estructurada
+* Preliminar
+* Edición
+* Confirmación
+
+### FASE 6 — Duplicados
+
+* Reglas de detección
+* Advertencias
+* Confirmación
+
+### FASE 7 — CxC
+
+* Crear cuentas por cobrar
+* Registrar pagos
+* Actualizar saldos
+* Estados
+
+### FASE 8 — CxP
+
+* Crear cuentas por pagar
+* Registrar pagos
+* Actualizar saldos
+* Estados
+
+### FASE 9 — Pulido
+
+* Responsive
+* UX
+* Validaciones
+* Seguridad
+* Loading states
+* Empty states
+* Error handling
+* Preparación para deployment
+
+---
+
+# 35. PRINCIPIO FUNDAMENTAL DEL PROYECTO
+
+**MANTENERLO PEQUEÑO.**
+
+No convertir este proyecto en un ERP gigantesco.
+
+El MVP debe resolver excepcionalmente bien este problema:
+
+> "Tengo movimientos financieros que puedo registrar manualmente o mediante un comprobante. Si subo un comprobante, la IA lo analiza y me propone un movimiento. El sistema me advierte si parece duplicado. Yo reviso y confirmo. El sistema mantiene actualizadas mis cuentas por cobrar y por pagar."
+
+Todo lo que no contribuya directamente a este flujo debe quedar fuera del MVP.
+
+---
+
+# 36. PRINCIPIO FUNDAMENTAL DE DISEÑO
+
+Quiero que el producto sea:
+
+**Simple por debajo, sofisticado por encima.**
+
+La arquitectura debe ser sencilla:
+
+```text
+Laravel + MySQL + Blade + JavaScript
+```
+
+Pero la experiencia debe sentirse como un SaaS financiero moderno.
+
+La aplicación debe transmitir:
+
+> "Esto simplifica mi gestión financiera."
+
+y no:
+
+> "Esto es un sistema administrativo viejo."
+
+Priorizar siempre:
+
+**UX → claridad → simplicidad → velocidad → mantenibilidad.**
+
+
+
+
+PROMPT 2
+
+
+# AJUSTE IMPORTANTE — MANEJO DE VES / USD Y TASAS DE CAMBIO
+
+Antes de continuar con el desarrollo del MVP, necesito incorporar una consideración fundamental para el mercado venezolano.
+
+La aplicación debe soportar correctamente operaciones en **bolívares venezolanos (VES)** y **dólares estadounidenses (USD)**.
+
+En Venezuela es común que los negocios lleven su balance y percepción financiera principalmente en USD, pero que muchas operaciones se realicen en bolívares. Además, la tasa utilizada en una operación puede no coincidir necesariamente con la tasa oficial del día.
+
+Por lo tanto, **NO debemos utilizar una única tasa global para todos los movimientos históricos.**
+
+## 1. Moneda del movimiento
+
+Cada movimiento debe guardar:
+
+* `amount`
+* `currency`
+* `exchange_rate`
+* `exchange_rate_source`
+* `amount_usd`
+
+Ejemplo:
+
+```text
+amount: 100000
+currency: VES
+exchange_rate: 160
+exchange_rate_source: daily
+amount_usd: 625
+```
+
+Si el movimiento está originalmente en USD:
+
+```text
+amount: 500
+currency: USD
+amount_usd: 500
+exchange_rate: 1
+```
+
+---
+
+# 2. Tasa del movimiento
+
+Cada movimiento en VES debe conservar la tasa utilizada en el momento en que fue confirmado.
+
+Esto es MUY IMPORTANTE.
+
+Una vez confirmado un movimiento, su `exchange_rate` y `amount_usd` representan el valor histórico de esa operación y **no deben cambiar automáticamente cuando cambie la tasa del día**.
+
+Ejemplo:
+
+```text
+07/08/2026
+
+Gasto:
+Bs. 100.000
+
+Tasa utilizada:
+150 Bs/USD
+
+Equivalente histórico:
+$666.67
+```
+
+Si posteriormente la tasa cambia a 170 Bs/USD, el movimiento histórico debe seguir mostrando:
+
+```text
+Bs. 100.000
+Tasa: 150
+Equivalente histórico: $666.67
+```
+
+No recalcularlo retroactivamente.
+
+---
+
+# 3. Tasa diaria
+
+Crear un sistema de tasas de cambio diarias.
+
+Crear una entidad equivalente a:
+
+```text
+exchange_rates
+```
+
+Campos mínimos:
+
+```text
+id
+date
+currency_from
+currency_to
+rate
+source
+created_at
+updated_at
+```
+
+Ejemplo:
+
+```text
+date: 2026-08-07
+currency_from: VES
+currency_to: USD
+rate: 160.50
+source: official
+```
+
+Para el MVP no es necesario implementar múltiples proveedores complejos.
+
+Debe existir la posibilidad de establecer una tasa diaria manualmente.
+
+---
+
+# 4. Tasa personalizada por movimiento
+
+Cuando el usuario cree un movimiento en VES, debe poder seleccionar:
+
+```text
+Tasa de cambio
+
+(•) Usar tasa del día
+( ) Usar tasa personalizada
+```
+
+Si selecciona tasa del día:
+
+```text
+Tasa utilizada:
+160.50 Bs/USD
+```
+
+Si selecciona personalizada:
+
+```text
+Tasa personalizada:
+175.00 Bs/USD
+```
+
+La tasa personalizada debe guardarse específicamente en ese movimiento.
+
+Ejemplo:
+
+```text
+amount: 100000
+currency: VES
+exchange_rate: 175
+exchange_rate_source: custom
+amount_usd: 571.43
+```
+
+Esto es necesario porque un negocio puede haber realizado una operación a una tasa acordada distinta de la tasa de referencia del día.
+
+---
+
+# 5. Balance actual en USD
+
+Hay que diferenciar entre:
+
+### Valor histórico del movimiento
+
+Se conserva utilizando la tasa que tenía el movimiento cuando fue registrado.
+
+### Valor actual del saldo
+
+Debe calcularse utilizando la tasa actual.
+
+Ejemplo:
+
+El negocio tiene:
+
+```text
+Saldo:
+Bs. 1.000.000
+```
+
+Si la tasa actual es:
+
+```text
+170 Bs/USD
+```
+
+El dashboard puede mostrar:
+
+```text
+Saldo actual
+$5,882.35
+```
+
+Si mañana la tasa es 175:
+
+```text
+Saldo actual
+$5,714.29
+```
+
+Esto NO significa que los movimientos históricos hayan cambiado. Solo significa que el valor actual de los bolívares disponibles cambió.
+
+---
+
+# 6. Dashboard
+
+El dashboard debe priorizar USD como moneda de referencia para el negocio.
+
+Por ejemplo:
+
+```text
+BALANCE ACTUAL
+
+$12,450.32
+≈ Bs. 2,116,554
+
+Tasa actual:
+170 Bs/USD
+```
+
+Los movimientos pueden mostrar ambas cantidades cuando corresponda:
+
+```text
+Gasto
+
+Bs. 100.000
+$625.00
+
+Tasa:
+160 Bs/USD
+```
+
+Para movimientos originalmente en USD:
+
+```text
+Ingreso
+
+$500.00
+```
+
+---
+
+# 7. CxC y CxP
+
+CxC y CxP también deben soportar VES y USD.
+
+Una cuenta puede estar denominada en:
+
+```text
+VES
+```
+
+o:
+
+```text
+USD
+```
+
+Cuando una cuenta esté en VES, debe conservar:
+
+* Monto original
+* Tasa correspondiente
+* Equivalente histórico en USD
+
+No convertir permanentemente el saldo de una CxC/CxP en VES a USD usando la tasa actual.
+
+El sistema debe conservar la moneda original.
+
+---
+
+# 8. Comprobantes + IA
+
+La IA debe extraer únicamente información que realmente aparezca en el comprobante.
+
+Por ejemplo:
+
+```json
+{
+    "type": "expense",
+    "amount": 125000,
+    "currency": "VES",
+    "date": "2026-08-07",
+    "party": "Proveedor XYZ",
+    "reference": "FAC-12345",
+    "description": "Compra de materiales"
+}
+```
+
+La IA **NO debe decidir automáticamente la tasa de cambio**.
+
+El flujo debe ser:
+
+```text
+Comprobante
+    ↓
+IA extrae:
+monto
+moneda
+fecha
+proveedor
+referencia
+etc.
+    ↓
+Laravel obtiene la tasa diaria
+    ↓
+Usuario puede aceptar
+o seleccionar una tasa personalizada
+    ↓
+Preliminar
+    ↓
+Confirmación
+    ↓
+Guardar movimiento
+```
+
+Si el comprobante contiene explícitamente una tasa de cambio, se puede mostrar como información detectada, pero el usuario debe poder confirmarla o modificarla.
+
+---
+
+# 9. Tasa diaria vs tasa del movimiento
+
+Es fundamental no confundir estos dos conceptos.
+
+### Tasa diaria
+
+Es una referencia disponible para una fecha.
+
+Ejemplo:
+
+```text
+07/08/2026
+160.50 Bs/USD
+```
+
+### Tasa del movimiento
+
+Es la tasa realmente utilizada para valorar ese movimiento.
+
+Ejemplo:
+
+```text
+Movimiento:
+Bs. 125.000
+
+Tasa utilizada:
+175 Bs/USD
+
+Origen:
+Personalizada
+```
+
+La tasa del movimiento debe quedar congelada al confirmar el movimiento.
+
+---
+
+# 10. Modelo recomendado para movimientos
+
+Actualizar el modelo `movements` para contemplar:
+
+```text
+id
+user_id
+
+type
+
+amount
+currency
+
+exchange_rate
+exchange_rate_source
+amount_usd
+
+date
+
+description
+reference
+
+customer_id
+supplier_id
+category_id
+account_id
+
+document_id
+
+receivable_id
+payable_id
+
+status
+
+created_at
+updated_at
+```
+
+`exchange_rate_source` puede comenzar con:
+
+```text
+daily
+custom
+```
+
+Si el movimiento es USD:
+
+```text
+currency = USD
+exchange_rate = 1
+amount_usd = amount
+```
+
+---
+
+# 11. Regla financiera fundamental
+
+El sistema debe distinguir siempre entre:
+
+**MONTO ORIGINAL**
+
+y
+
+**EQUIVALENTE HISTÓRICO EN USD**
+
+Nunca sobrescribir el monto original.
+
+Ejemplo:
+
+```text
+Monto original:
+Bs. 500.000
+
+Tasa utilizada:
+160
+
+Equivalente histórico:
+$3,125
+```
+
+Los tres valores deben poder consultarse.
+
+---
+
+# 12. Alcance del MVP
+
+No implementar todavía:
+
+* Trading
+* Revaluaciones contables complejas
+* Ganancia/pérdida cambiaria contable
+* Múltiples tasas oficiales automáticas
+* Integraciones bancarias
+* Conciliación bancaria
+* Contabilidad multidivisa avanzada
+
+El objetivo es únicamente:
+
+**Registrar correctamente operaciones en VES y USD, conservar la tasa histórica utilizada y poder visualizar el valor actual del balance en USD.**
+
+---
+
+# DECISIÓN DEFINITIVA
+
+La lógica del sistema debe ser:
+
+```text
+                 MOVIMIENTO
+                      │
+          ┌───────────┴───────────┐
+          │                       │
+        USD                      VES
+          │                       │
+          │              ┌────────┴────────┐
+          │              │                 │
+          │          Tasa del día      Personalizada
+          │              │                 │
+          │              └────────┬────────┘
+          │                       │
+          └──────────────┬────────┘
+                         ↓
+                  amount_usd
+                         ↓
+                 Valor histórico
+```
+
+Y por separado:
+
+```text
+SALDO ACTUAL EN VES
+        ↓
+   TASA ACTUAL
+        ↓
+VALOR ACTUAL EN USD
+```
+
+**Esta lógica debe implementarse antes de finalizar las migraciones y modelos del proyecto, porque afecta directamente movimientos, cuentas, CxC, CxP y dashboard.**
+
+
+
+### Prompt 3 landing page
+
+# AJUSTE DEFINITIVO — LANDING PAGE DE KASH
+
+El nombre definitivo del producto es:
+
+# KASH
+
+Utiliza **Kash** como nombre de marca en toda la landing. No utilizar placeholders.
+
+Kash es una plataforma sencilla de gestión financiera para negocios.
+
+La propuesta de valor principal es:
+
+> **Kash te ayuda a tener claro cuánto entra, cuánto sale, cuánto te deben y cuánto debes.**
+
+La aplicación permite registrar movimientos manualmente o mediante comprobantes analizados con IA, controlar CxC y CxP y visualizar el balance principalmente en USD, incluso cuando las operaciones se realizan en bolívares.
+
+---
+
+# IDENTIDAD VISUAL
+
+La identidad visual de Kash debe utilizar principalmente:
+
+* Blanco: `#FFFFFF`
+* Negro
+* Purple: `#8B5CF4`
+
+El color `#8B5CF4` debe funcionar como color de acento/principal.
+
+No utilizar una paleta multicolor.
+
+Evitar:
+
+* Gradientes excesivos
+* Purple demasiado saturado
+* Neones
+* Efectos "crypto"
+* Glassmorphism exagerado
+
+La estética debe ser:
+
+**Minimalista + elegante + moderna + financiera + confiable.**
+
+---
+
+# LOGO
+
+Utilizar el logo de Kash que ya existe en el proyecto si está disponible.
+
+La marca utiliza un isotipo que sustituye la primera "K" de Kash.
+
+No modificar el logo ni recrearlo mediante texto si existe el asset oficial.
+
+Preparar correctamente el logo para:
+
+* Header
+* Footer
+* Favicon
+* Mobile
+
+---
+
+# PERSONALIDAD DE KASH
+
+Kash NO debe sentirse como:
+
+* Un ERP tradicional
+* Un software contable complicado
+* Una aplicación bancaria
+* Una app de criptomonedas
+* Una startup de IA genérica
+
+Debe sentirse como:
+
+> **Una herramienta financiera sencilla que te ayuda a entender y controlar tu negocio.**
+
+El tono de comunicación debe ser:
+
+* Claro
+* Directo
+* Profesional
+* Cercano
+* Seguro
+* Sin tecnicismos innecesarios
+
+No utilizar lenguaje de marketing exagerado.
+
+Evitar frases como:
+
+* "Revolucionamos las finanzas"
+* "El futuro de la contabilidad"
+* "IA de última generación"
+* "Transforma radicalmente tu negocio"
+
+Kash debe hablar como un producto que simplemente **hace más fácil llevar las cuentas**.
+
+---
+
+# HERO
+
+El hero debe ser minimalista y muy potente.
+
+Proponer un headline principal en esta dirección:
+
+> **Tus números, siempre claros.**
+
+Subheadline:
+
+> Lleva los movimientos de tu negocio, controla lo que debes y lo que te deben, y mantén tu balance en USD sin complicaciones.
+
+CTA principal:
+
+**Empezar gratis**
+
+CTA secundario:
+
+**Ver cómo funciona**
+
+No utilizar un headline excesivamente largo.
+
+---
+
+# HERO VISUAL
+
+Mostrar un mockup realista de Kash.
+
+Debe parecer una captura de la aplicación, no una ilustración genérica.
+
+Mostrar:
+
+```text
+Kash
+
+Balance actual
+
+$12,450.32
+≈ Bs. 2,116,554
+
+Ingresos       Gastos        Por cobrar
+$24,850        $8,420        $12,500
+
+Actividad reciente
+
+ACME Corp.              +$2,500
+Office Depot             -$125.50
+AWS                       -$48.00
+```
+
+Utilizar blanco/negro como base y `#8B5CF4` para acciones, highlights y elementos importantes.
+
+---
+
+# SECCIÓN 1 — EL PROBLEMA
+
+Título:
+
+> **Saber cuánto tienes no debería ser complicado.**
+
+Explicar brevemente:
+
+Los negocios pueden tener dinero entrando y saliendo constantemente, cuentas pendientes y operaciones en distintas monedas.
+
+Kash centraliza esa información para que puedas ver claramente:
+
+* Qué entra
+* Qué sale
+* Qué te deben
+* Qué debes
+* Cuánto tienes
+
+No utilizar un bloque de texto demasiado largo.
+
+---
+
+# SECCIÓN 2 — DOS FORMAS DE REGISTRAR
+
+Título:
+
+> **Registra tus movimientos como prefieras.**
+
+Crear dos bloques visuales.
+
+## Manualmente
+
+Mostrar:
+
+```text
+Nuevo movimiento
+
+Ingreso
+
+$2,500.00
+
+ACME Corp.
+Venta
+07 Ago 2026
+
+[Guardar movimiento]
+```
+
+Copy:
+
+> Registra tus ingresos y gastos manualmente en segundos.
+
+## Con un comprobante
+
+Mostrar:
+
+```text
+comprobante.pdf
+
+Analizando...
+
+✓ Monto
+✓ Fecha
+✓ Proveedor
+✓ Referencia
+
+Movimiento preliminar
+
+Gasto
+$125.50
+
+Office Depot
+
+[Confirmar movimiento]
+```
+
+Copy:
+
+> Sube un comprobante y Kash prepara un movimiento para que solo tengas que revisarlo y confirmarlo.
+
+---
+
+# SECCIÓN 3 — IA
+
+Título:
+
+> **Tu comprobante. Tu movimiento. Sin volver a escribirlo todo.**
+
+Explicar el proceso:
+
+```text
+Sube el comprobante
+        ↓
+Kash analiza la información
+        ↓
+Prepara un movimiento
+        ↓
+Tú lo revisas
+        ↓
+Confirmas
+```
+
+Mensaje importante:
+
+> La IA te ayuda a preparar el movimiento. Tú siempre tienes la última palabra.
+
+No presentar la IA como una entidad que toma decisiones financieras.
+
+---
+
+# SECCIÓN 4 — VES / USD
+
+Esta sección debe ser una de las más importantes de la landing.
+
+Título:
+
+> **Trabaja en bolívares. Ten claro tu balance en dólares.**
+
+Explicar:
+
+> Registra tus operaciones en bolívares o dólares y conserva la tasa utilizada en cada movimiento. Kash puede mostrarte el valor actual de tus saldos en USD sin alterar el historial de tus operaciones.
+
+Mostrar un ejemplo visual:
+
+```text
+Gasto
+
+Bs. 125,000
+
+Tasa utilizada
+175 Bs/USD
+
+Equivalente histórico
+$714.29
+```
+
+Y otro:
+
+```text
+Balance actual
+
+$12,450.32
+
+≈ Bs. 2,116,554
+
+Tasa actual
+170 Bs/USD
+```
+
+El diseño debe hacer que esta característica sea fácil de entender sin entrar en explicaciones contables.
+
+---
+
+# SECCIÓN 5 — CxC / CxP
+
+Título:
+
+> **Siempre sabes qué te deben y qué debes.**
+
+Mostrar:
+
+```text
+Por cobrar
+
+$12,500
+
+3 cuentas pendientes
+```
+
+y:
+
+```text
+Por pagar
+
+$4,320
+
+5 cuentas pendientes
+```
+
+Copy:
+
+> Mantén tus cuentas pendientes organizadas y conoce tus saldos de un vistazo.
+
+---
+
+# SECCIÓN 6 — DUPLICADOS
+
+Título:
+
+> **Antes de registrar, Kash revisa.**
+
+Mostrar:
+
+```text
+⚠ Posible movimiento duplicado
+
+Office Depot
+$125.50
+07 Ago 2026
+INV-12345
+
+[Revisar]
+```
+
+Copy:
+
+> Si un movimiento parece coincidir con uno que ya existe, Kash te avisa antes de registrarlo.
+
+No decir que garantiza detectar todos los duplicados.
+
+---
+
+# SECCIÓN 7 — FEATURES
+
+Máximo 6 características.
+
+### Movimientos
+
+Registra ingresos y gastos manualmente o mediante comprobantes.
+
+### Comprobantes + IA
+
+Extrae información y prepara movimientos preliminares.
+
+### Balance en USD
+
+Ten una visión clara del valor actual de tus saldos.
+
+### Cuentas por cobrar
+
+Controla cuánto te deben y qué pagos están pendientes.
+
+### Cuentas por pagar
+
+Mantén bajo control tus compromisos.
+
+### Detección de duplicados
+
+Recibe una advertencia cuando un movimiento parece repetido.
+
+---
+
+# SECCIÓN 8 — PRODUCT UI
+
+Mostrar mockups de:
+
+1. Dashboard
+2. Movimientos
+3. Nuevo movimiento
+4. Análisis de comprobante
+5. CxC/CxP
+
+Todos deben utilizar el mismo sistema visual de Kash.
+
+No utilizar imágenes de stock.
+
+No utilizar fotografías de personas.
+
+La UI del producto debe ser el elemento visual principal.
+
+---
+
+# SECCIÓN 9 — MENSAJE DE CONFIANZA
+
+Crear una sección minimalista:
+
+> **Menos hojas de cálculo. Menos trabajo manual. Más claridad.**
+
+Texto:
+
+> Kash está diseñado para negocios que quieren llevar sus números al día sin enfrentarse a un sistema financiero complicado.
+
+---
+
+# CTA FINAL
+
+Crear un CTA grande:
+
+> **Empieza a tener tus números claros.**
+
+Subtexto:
+
+> Registra tus movimientos, controla tus cuentas y deja que Kash te ayude con tus comprobantes.
+
+Botón:
+
+**Empezar gratis**
+
+---
+
+# FOOTER
+
+Incluir:
+
+* Logo Kash
+* Producto
+* Características
+* Precios
+* Contacto
+* Privacidad
+* Términos
+
+No crear páginas que todavía no existan. Utilizar placeholders para enlaces pendientes.
+
+---
+
+# DISEÑO
+
+La landing debe tener una estética premium pero sobria.
+
+Paleta:
+
+```text
+Primary: #8B5CF4
+Black: #000000
+White: #FFFFFF
+```
+
+Usar tonos neutros derivados del negro para textos secundarios y superficies.
+
+El purple debe utilizarse estratégicamente para:
+
+* CTA
+* Links
+* Estados activos
+* Highlights
+* Elementos de interacción
+
+No hacer toda la página purple.
+
+---
+
+# TIPOGRAFÍA
+
+Utilizar una tipografía moderna y altamente legible.
+
+Preferiblemente:
+
+* Inter
+* Geist
+* Manrope
+
+Elegir una sola familia principal y utilizar diferentes pesos.
+
+Los headings deben ser grandes, limpios y con excelente spacing.
+
+---
+
+# ANIMACIONES
+
+Utilizar únicamente microinteracciones:
+
+* Fade in
+* Slide up
+* Hover
+* Scroll reveal
+* Button transitions
+* Animaciones sutiles dentro de los mockups
+
+La página debe sentirse rápida.
+
+No utilizar:
+
+* Parallax excesivo
+* Elementos flotantes por todas partes
+* Animaciones constantes
+* Efectos 3D innecesarios
+
+---
+
+# RESPONSIVE
+
+Optimizar completamente para:
+
+* Desktop
+* Laptop
+* Tablet
+* Mobile
+
+En mobile:
+
+* Hero en una columna
+* Mockup adaptado
+* Cards apiladas
+* CTA visible
+* Navegación sencilla
+* Excelente legibilidad
+
+---
+
+# SEO
+
+Configurar:
+
+* Title
+* Meta description
+* Open Graph
+* Canonical
+* Semantic HTML
+* H1 único
+* H2/H3 correctamente estructurados
+* Alt text
+
+Propuesta inicial de title:
+
+**Kash — Tus números, siempre claros.**
+
+Meta description:
+
+**Kash te ayuda a llevar los movimientos de tu negocio, controlar cuentas por cobrar y pagar y mantener una visión clara de tu balance en USD.**
+
+---
+
+# PERFORMANCE
+
+La landing debe ser rápida.
+
+Priorizar:
+
+* HTML
+* CSS
+* SVG
+* JavaScript vanilla
+
+Evitar dependencias innecesarias.
+
+Los mockups del producto deben construirse preferiblemente con HTML/CSS en lugar de utilizar imágenes pesadas.
+
+---
+
+# PRINCIPIO FINAL
+
+La landing debe conseguir que una persona entienda qué es Kash en menos de 10 segundos.
+
+La sensación que debe transmitir es:
+
+> **"Por fin puedo llevar las cuentas de mi negocio sin complicarme."**
+
+No quiero que la landing parezca una plantilla genérica de SaaS.
+
+Quiero que **Kash tenga personalidad propia**, utilizando una estética financiera minimalista, elegante y moderna.
+
+La prioridad es:
+
+**Claridad → Confianza → UX → Estética → Conversión.**
